@@ -1,0 +1,176 @@
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Gui Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = game:GetService("CoreGui")
+
+-------------------------------------------------------
+-- WELCOME SCREEN
+-------------------------------------------------------
+local WelcomeFrame = Instance.new("Frame")
+WelcomeFrame.Size = UDim2.new(1, 0, 1, 0)
+WelcomeFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+WelcomeFrame.BackgroundTransparency = 0.2
+WelcomeFrame.Parent = ScreenGui
+
+-- Avatar
+local thumbType = Enum.ThumbnailType.HeadShot
+local thumbSize = Enum.ThumbnailSize.Size420x420
+local content, isReady = Players:GetUserThumbnailAsync(player.UserId, thumbType, thumbSize)
+
+local AvatarImage = Instance.new("ImageLabel")
+AvatarImage.Size = UDim2.new(0, 120, 0, 120)
+AvatarImage.Position = UDim2.new(0.5, -60, 0.4, -60)
+AvatarImage.BackgroundTransparency = 1
+AvatarImage.Image = content
+AvatarImage.Parent = WelcomeFrame
+
+-- Welcome Text
+local WelcomeText = Instance.new("TextLabel")
+WelcomeText.Size = UDim2.new(1, 0, 0, 50)
+WelcomeText.Position = UDim2.new(0, 0, 0.65, 0)
+WelcomeText.BackgroundTransparency = 1
+WelcomeText.Text = "Welcome, " .. player.DisplayName
+WelcomeText.Font = Enum.Font.GothamBold
+WelcomeText.TextScaled = true
+WelcomeText.TextColor3 = Color3.fromRGB(255, 255, 255)
+WelcomeText.Parent = WelcomeFrame
+
+-- Show for 5 sec
+task.wait(5)
+
+-- Fade out welcome
+local tweenInfo = TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+TweenService:Create(WelcomeFrame, tweenInfo, {BackgroundTransparency = 1}):Play()
+TweenService:Create(AvatarImage, tweenInfo, {ImageTransparency = 1}):Play()
+TweenService:Create(WelcomeText, tweenInfo, {TextTransparency = 1}):Play()
+
+task.wait(1.6)
+WelcomeFrame:Destroy()
+
+-------------------------------------------------------
+-- LOADING SCREEN
+-------------------------------------------------------
+
+-- Strong Blur
+local Blur = Instance.new("BlurEffect")
+Blur.Size = 56
+Blur.Parent = game.Lighting
+
+-- Particle overlay
+local ParticleFrame = Instance.new("Frame")
+ParticleFrame.Size = UDim2.new(1, 0, 1, 0)
+ParticleFrame.BackgroundTransparency = 1
+ParticleFrame.Parent = ScreenGui
+
+-- Create some particles
+for i = 1, 25 do
+	local dot = Instance.new("Frame")
+	dot.Size = UDim2.new(0, math.random(3, 6), 0, math.random(3, 6))
+	dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
+	dot.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+	dot.BackgroundTransparency = 0.3
+	dot.BorderSizePixel = 0
+	dot.Parent = ParticleFrame
+	-- animate float
+	task.spawn(function()
+		while dot.Parent do
+			local newPos = UDim2.new(math.random(), 0, math.random(), 0)
+			TweenService:Create(dot, TweenInfo.new(10, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), {Position = newPos}):Play()
+			task.wait(10)
+		end
+	end)
+end
+
+-- Center Box
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Size = UDim2.new(0.4, 0, 0.3, 0)
+LoadingFrame.Position = UDim2.new(0.3, 0, 0.35, 0)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+LoadingFrame.BackgroundTransparency = 0.1
+LoadingFrame.Parent = ScreenGui
+LoadingFrame.ClipsDescendants = true
+
+-- Rounded Corners
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 20)
+UICorner.Parent = LoadingFrame
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0.25, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Zysume Hub"
+Title.Font = Enum.Font.GothamBold
+Title.TextScaled = true
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = LoadingFrame
+
+-- Warning / Description
+local Warning = Instance.new("TextLabel")
+Warning.Size = UDim2.new(1, 0, 0.15, 0)
+Warning.Position = UDim2.new(0, 0, 0.25, 0)
+Warning.BackgroundTransparency = 1
+Warning.Text = "⚠ Do NOT use Delta! It might get you banned.\n⚠ Do NOT use in private servers!"
+Warning.Font = Enum.Font.GothamSemibold
+Warning.TextScaled = true
+Warning.TextColor3 = Color3.fromRGB(255, 85, 85)
+Warning.Parent = LoadingFrame
+
+-- Progress Bar Background
+local BarBack = Instance.new("Frame")
+BarBack.Size = UDim2.new(0.9, 0, 0.15, 0)
+BarBack.Position = UDim2.new(0.05, 0, 0.55, 0)
+BarBack.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+BarBack.Parent = LoadingFrame
+BarBack.BorderSizePixel = 0
+local BarCorner = Instance.new("UICorner", BarBack)
+BarCorner.CornerRadius = UDim.new(0, 8)
+
+-- Progress Bar Fill
+local BarFill = Instance.new("Frame")
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+BarFill.Parent = BarBack
+BarFill.BorderSizePixel = 0
+local FillCorner = Instance.new("UICorner", BarFill)
+FillCorner.CornerRadius = UDim.new(0, 8)
+
+-- Percent Label
+local Percent = Instance.new("TextLabel")
+Percent.Size = UDim2.new(1, 0, 0.15, 0)
+Percent.Position = UDim2.new(0, 0, 0.75, 0)
+Percent.BackgroundTransparency = 1
+Percent.Text = "0%"
+Percent.Font = Enum.Font.GothamSemibold
+Percent.TextScaled = true
+Percent.TextColor3 = Color3.fromRGB(255, 255, 255)
+Percent.Parent = LoadingFrame
+
+-------------------------------------------------------
+-- Animate Progress (5 min = 300 sec)
+-------------------------------------------------------
+for i = 1, 100 do
+	BarFill:TweenSize(UDim2.new(i/100, 0, 1, 0), "Out", "Quad", 0.25, true)
+	Percent.Text = i .. "%"
+	task.wait(3) -- 100 steps * 3 sec = 300 sec (5 min)
+end
+
+-------------------------------------------------------
+-- Fade Out
+-------------------------------------------------------
+local fadeOut = TweenService:Create(LoadingFrame, TweenInfo.new(1.5), {BackgroundTransparency = 1})
+fadeOut:Play()
+TweenService:Create(Title, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+TweenService:Create(Warning, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+TweenService:Create(Percent, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+TweenService:Create(BarFill, TweenInfo.new(1.5), {BackgroundTransparency = 1}):Play()
+TweenService:Create(BarBack, TweenInfo.new(1.5), {BackgroundTransparency = 1}):Play()
+
+task.wait(1.6)
+Blur:Destroy()
+ParticleFrame:Destroy()
+LoadingFrame:Destroy()
